@@ -1,0 +1,8 @@
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto'
+const D = 'dist', all = []; const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : all.push(path.relative(D, p).split(path.sep).join('/')) } }
+const S = [[430,932,3,'1290x2796'],[440,956,3,'1320x2868'],[402,874,3,'1206x2622'],[393,852,3,'1179x2556'],[390,844,3,'1170x2532'],[375,812,3,'1125x2436'],[428,926,3,'1284x2778'],[414,896,2,'828x1792']]
+let h = fs.readFileSync(D + '/index.html', 'utf8'); h = h.replace('<!--LANCEMENT-->', S.map(([w, H, r, n]) => `<link rel="apple-touch-startup-image" media="(device-width:${w}px) and (device-height:${H}px) and (-webkit-device-pixel-ratio:${r}) and (orientation:portrait)" href="./i/l-${n}.jpg">`).join('\n')); fs.writeFileSync(D + '/index.html', h)
+walk(D); const skip = /^(sw\.js|files\.json|robots\.txt|\.nojekyll|r\/|i\/l-|i\/icon-mask|README)/, F = all.filter(f => !skip.test(f)).sort().map(f => ['./' + f, crypto.createHash('sha1').update(fs.readFileSync(path.join(D, f))).digest('hex').slice(0, 9)])
+const core = F.map(f => f[0]).filter(f => /^\.\/(index\.html|manifest|assets\/|f\/|i\/felt|i\/icon-1|v\/(u1|ab|s|c|moi)\.bin|p\/u16-7\.|p\/(t\/)?(u1|ux)-|s\/soir)/.test(f))
+fs.writeFileSync(D + '/files.json', JSON.stringify(F)); fs.writeFileSync(D + '/sw.js', fs.readFileSync('sw.src.js', 'utf8').replace('__FILES__', JSON.stringify(F)).replace('__CORE__', JSON.stringify(core)))
+const sz = l => (l.reduce((a, f) => a + fs.statSync(path.join(D, f)).size, 0) / 1e6).toFixed(1); console.log(F.length, 'fichiers', sz(F.map(f => f[0])), 'Mo, essentiel', core.length, sz(core), 'Mo')
